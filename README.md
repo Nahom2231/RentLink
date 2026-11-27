@@ -1,8 +1,9 @@
 # 🏠 RentLink — Property Lease & Tenancy Management System
 
-[![.NET](https://img.shields.io/badge/.NET-Core-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
 [![Clean Architecture](https://img.shields.io/badge/Architecture-Clean%20%2F%20DDD-blue?style=for-the-badge)](https://blog.cleancoder.com/)
+[![CI](https://github.com/Nahom2231/RentLink/actions/workflows/ci.yml/badge.svg)](https://github.com/Nahom2231/RentLink/actions)
 [![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
 
 **RentLink** is an enterprise-grade property rental, lease lifecycle, and municipal tenancy regulatory platform designed with **ASP.NET Core** and **Clean Architecture (Domain-Driven Design)** principles. It streamlines communication and transactions among landlords, tenants, and municipal tenancy regulatory officers.
@@ -48,6 +49,47 @@ RentLink/
 │   ├── Entities/             # Property, LeaseAgreement, PaymentRecord, MaintenanceTicket, etc.
 │   └── Enums/                # UserRole, PropertyStatus, LeaseStatus, TicketStatus, etc.
 └── RentLink.Infrastructure/  # Infrastructure: EF Core, Database contexts, External integrations
+```
+
+### 🔄 Domain Lifecycle & Architecture Workflow
+
+```mermaid
+flowchart TD
+    subgraph Roles ["Key Stakeholders"]
+        LL["Landlord"]
+        RT["Renter (Tenant)"]
+        MO["Municipality Officer"]
+    end
+
+    subgraph PropertyFlow ["Property Lifecycle"]
+        P1["Draft Property"] --> P2["Available"]
+        P2 --> P3["Rented"]
+        P3 --> P4["Under Maintenance"]
+        P4 --> P2
+    end
+
+    subgraph LeaseFlow ["Digital Lease State Machine"]
+        L1["Pending Landlord Signature"] --> L2["Pending Renter Signature"]
+        L2 --> L3["Active Lease"]
+        L3 --> L4["Terminated"]
+    end
+
+    subgraph InspectionFlow ["Condition Audits"]
+        I1["Move-In Inspection"] --> L3
+        L3 --> I2["Move-Out Inspection"]
+    end
+
+    subgraph OperationsDesk ["Operations Desk"]
+        PAY["Rent Payments (Pending / Success / Failed)"]
+        TCK["Maintenance Tickets (Open / InProgress / Resolved / Escalated)"]
+    end
+
+    LL -->|Registers| P1
+    LL -->|Initiates| L1
+    RT -->|Signs| L2
+    MO -->|Audits Compliance| L3
+    RT -->|Submits| PAY
+    RT -->|Logs Issue| TCK
 ```
 
 ### Domain Models
